@@ -3,7 +3,7 @@ python sound.py  ->  tmp/sound.wav"""
 import json, os, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, lfilter
-here = os.path.dirname(os.path.abspath(__file__)); SR = 48000; N = SR * 15; rng = np.random.default_rng(3); T = lambda d: np.arange(int(d * SR)) / SR
+here = os.environ.get("DIR", os.path.dirname(os.path.abspath(__file__))); SR = 48000; N = SR * 15; rng = np.random.default_rng(3); T = lambda d: np.arange(int(d * SR)) / SR
 fx, vo, mu = (np.zeros((N, 2)) for _ in range(3))
 def put(bus, t, x, g=1., pan=0.):
     i = int(t * SR); x = x[:max(0, N - i)]; bus[i:i + len(x), 0] += x * g * np.sqrt((1 - pan) / 2) * 1.4; bus[i:i + len(x), 1] += x * g * np.sqrt((1 + pan) / 2) * 1.4
@@ -36,6 +36,7 @@ for e in json.load(open(here + '/tmp/events.json')):
     elif k == 'clink': put(fx, t, clink(), .2, .05)
     elif k == 'hm': put(fx, t, np.concatenate([pluck(64, .16), pluck(70, .5)]), .4)
     elif k == 'whoosh': put(fx, t, whoosh(), .7, .4)
+    elif k == 'slam': put(fx, t, thud(), 1.1, .3); put(fx, t, band(rng.standard_normal(4800), 400, 5000) * np.exp(-T(.1) * 45), .8, .3); put(fx, t + .02, clink(), .16, .1); put(fx, t + .07, clink(), .1, -.2)
     elif k == 'boing': put(fx, t, boing(), .32, .35)
     elif k == 'whistle': put(fx, t, whistle(), .16, .1)
     elif k == 'inhale': d = .22; q = T(d); put(fx, t, band(rng.standard_normal(len(q)), 900, 5000) * (q / d) ** 2, .5)
